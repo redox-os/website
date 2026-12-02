@@ -122,6 +122,24 @@ This was designed to load `libc` symbols before the dynamic linker, so bugs in `
   #9  0x00000000012730d3 [/lib/libc.so.6] + 0x3980d3
 ```
 
+## Memory Allocation Analyzer
+
+Wildan Mubarok implemented the `/scheme/sys/meminspect` resource to analyze all system and application memory allocations to ease memory leak investigation and find memory page space usage optimization opportunities, similar to `/proc/xxx/maps` resource in Linux.
+
+The `PHYS_RSS` is determined from checking if physical pages available on each page. Large programs like WebKit often do large allocation ahead so the `/scheme/sys/context` information don't look accurate to them. 
+
+```
+user:~$ cat /scheme/sys/memstat
+PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             SCHEME   PATH
+1      0000000000001000:0000000000015000 80.0 KB    80.0 KB    Allocated        -        -
+1      0000000000400000:00000000004A5000 660 KB     660 KB     Allocated        -        -
+1      00000000004A5000:00000000004B3000 56.0 KB    56.0 KB    Allocated        -        -
+1      00007FFFFFF00000:0000800000000000 1024 KB    80.0 KB    Allocated        -        -
+2      0000000000001000:000000000021B000 2.10 MB    172 KB     Allocated        -        -
+2      000000000021B000:000000000021C000 4.00 KB    4.00 KB    AllocShared      -        -
+2      000000000021C000:000000000021D000 4.00 KB    4.00 KB    AllocShared      -        -
+```
+
 ## Kernel Improvements
 
 - (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
@@ -147,6 +165,7 @@ This was designed to load `libc` symbols before the dynamic linker, so bugs in `
 
 - (libc) Akshit Gaur fixed a hang in `pthread_testcancel` function test
 - (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
+- (libc) Wildan Mubarok moved the dynamic linker debug logging from `stdout` to `stderr`, before it was being printed to and cluttering both
 - (libc) Wildan Mubarok fixed a overbound bug in `memcpy` read, which caused crashes
 - (libc) Wildan Mubarok fixed a RSP register offset miscalculation during `fork`
 - (libc) Wildan Mubarok fixed RCX register clobber in POSIX signals
@@ -169,10 +188,12 @@ This was designed to load `libc` symbols before the dynamic linker, so bugs in `
 
 ## Packaging Improvements
 
+- (pkg) Wildan Mubarok fixed a false file conflict bug in package installation
 - (pkg) Wildan Mubarok merged the `pkgar` repository into `pkgutils` repository to simplify development
 
 ## Programs
 
+- (app) Wildan Mubarok ported `libjxl`
 - (app) Wildan Mubarok updated GStreamer from version 1.24.12 to 1.28.9
 - (app) Wildan Mubarok updated `libnettle` from version 3.9.1 to 4.0
 - (app) Wildan Mubarok updated GnuTLS from version 3.7.10 to 3.8.14
@@ -184,6 +205,7 @@ This was designed to load `libc` symbols before the dynamic linker, so bugs in `
 
 ## Build System Improvements
 
+- (build) Wildan Nubarok updated Cookbook to treat `recipe` and `host:recipe` as the same in self-hosted mode to fix `host:recipe`, due to cross-compilation being disabled
 - (build) Wildan Mubarok fixed the `native_bootstrap.sh` script execution on Redox
 
 ## Documentation Improvements
