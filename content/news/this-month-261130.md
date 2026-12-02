@@ -31,6 +31,14 @@ Wildan Mubarok implemented kernel-based OOM handling/process killing to prevent 
 
 Wildan Mubarok fixed multiple deadlocks to fix native compilation and continue self-hosting progress, which may also fix many other programs.
 
+## uutils 0.13 Update!
+
+Wildan Mubarok updated our `uutils` version to 0.11 to 0.13 alpha.
+
+## Initial DNS Cache
+
+Wildan Mubarok implemented a DNS cache in `relibc` to greatly reduce the website loading time in web browsers, it's a temporary solution until we have a daemon to delegate DNS cache.
+
 ## Fixed Flycast JIT
 
 Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
@@ -38,28 +46,114 @@ Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
 - Now JVM cube demo reaches around 50-60 FPS, before it was around 15 FPS
 - Now Resident Evil Code Veronica reaches around 30 FPS, before it was around 15 FPS
 
+## Package Transaction Checkpoint Commits
+
+Wildan Mubarok implemented checkpoint commits in package transactions to not abort the entire transaction due to one network or storage failure, it allows the package installation retry to continue close to where it failed (like Fedora DNF and others).
+
+## Parallel Package Decompression Support
+
+Wildan Mubarok implemented the support for parallel package decompression, the time was reduced by almost 5x (from 2 minutes and 18 seconds to 2 minutes and 47 seconds in a 6 CPU core non-KVM VM).
+
 ## Crash Dump Support
 
 Wildan Mubarok implemented crash dump support to ease/simplify our debugging, which don't need the external Chromium-based crash analyzer anymore.
 
+The crash dump is only shown when `SIGSEGV` is unhandled by the application, and only supported on x86_64 and i586.
+
+A new option `LD_DEBUG=symbols` (or `LD_DEBUG=all`) loads debug symbols into memory. Debug symbols (`.symtab`) are not loaded by default because it's not part of symbols needed for runtime (`.dynsym`) hence it will make load slower although negliglible.
+
+This was designed to load `libc` symbols before the dynamic linker, so bugs in `ld.so` can also be catched (as usual, use [rust-demangler](https://cxxfilt.com/) to demangle symbols):
+
+(The following crash examples are real bugs)
+
+- Ion crash (with `LD_DEBUG=symbols` and Ion being only `--strip-debug`)
+
+```
+[ProcMgr] CRASH DUMP: pid=80 (/usr/bin/ion) sig=4 fault=0x0
+  #0  0x0000000000499330 [/lib/libc.so.6] abort + 0x90
+  #1  0x0000000000021dca [/usr/bin/ion] _RNvNtNtNtCs2ZfetlPuf8F_3std3sys3pal4unix14abort_internal + 0x9
+  #2  0x0000000000021779 [/usr/bin/ion] _RNvNtCs2ZfetlPuf8F_3std7process5abort + 0x8
+  #3  0x0000000000022039 [/usr/bin/ion] _RNvCsjcV3QP8sCdN_7___rustc12___rust_abort + 0x8
+  #4  0x000000000001b939 [/usr/bin/ion] _RNvCsjcV3QP8sCdN_7___rustc18___rust_start_panic + 0x8
+  #5  0x0000000000021789 [/usr/bin/ion] _RNvCsjcV3QP8sCdN_7___rustc10rust_panic + 0x8
+  #6  0x0000000000217b4b [/usr/bin/ion] _RNvNtCs2ZfetlPuf8F_3std9panicking15panic_with_hook + 0x1d8
+  #7  0x000000000021bd71 [/usr/bin/ion] _RNCNvNtCs2ZfetlPuf8F_3std9panicking13panic_handler0B5_ + 0x40
+  #8  0x000000000021bd2c [/usr/bin/ion] _RNvCsjcV3QP8sCdN_7___rustc17rust_begin_unwind + 0x1b
+  #9  0x0000000000017ffb [/usr/bin/ion] _RNvNtCsg64v8NJwIV0_4core9panicking9panic_fmt + 0x2a
+  #10 0x000000000022689d [/usr/bin/ion] _RNvNtNtCs2ZfetlPuf8F_3std2io5stdio7__eprint + 0xfc
+  #11 0x0000000000098be0 [/usr/bin/ion] _RINvMNtCsgkGuIPoNLlE_3ion6binaryNtB3_16InteractiveShell4execNCNvB2_19execute_interactive0EB5_ + 0x2cef
+  #12 0x0000000000095caa [/usr/bin/ion] _RNvMNtCsgkGuIPoNLlE_3ion6binaryNtB2_16InteractiveShell19execute_interactive + 0x15d9
+  #13 0x00000000000cce56 [/usr/bin/ion] _RNvCsgkGuIPoNLlE_3ion4main + 0x26f5
+  #14 0x00000000000d1a00 [/usr/bin/ion] main + 0x17f
+  #15 0x00000000004a00a5 [/lib/libc.so.6] relibc_start_v1 + 0x4f4
+  #16 0x0000000000023501 [/usr/bin/ion] relibc_crt0 + 0x10
+  #17 0x00000000000234dc [/usr/bin/ion] _start + 0x27
+  #18 0x0000000000640119 [/lib/libc.so.6] + 0x398119
+```
+
+- `relibc` crash (with `LD_DEBUG=symbols`)
+
+```
+[ProcMgr] CRASH DUMP: pid=77 (/usr/bin/ls) sig=11 fault=0x29db000
+  #0  0x00000000010c4e39 [/lib/libc.so.6] memcpy + 0x59
+  #1  0x0000000001026b2c [/lib/libc.so.6] _RNvMs8_NtNtCsgKGMIT2hJR2_6relibc5ld_so3dsoNtB5_3DSO3new + 0x9fb
+  #2  0x000000000103fea3 [/lib/libc.so.6] _RNvMs4_NtNtCsgKGMIT2hJR2_6relibc5ld_so6linkerNtB5_6Linker22load_objects_recursive + 0x632
+  #3  0x00000000010406c7 [/lib/libc.so.6] _RNvMs4_NtNtCsgKGMIT2hJR2_6relibc5ld_so6linkerNtB5_6Linker22load_objects_recursive + 0xe56
+  #4  0x000000000103cada [/lib/libc.so.6] _RNvMs4_NtNtCsgKGMIT2hJR2_6relibc5ld_so6linkerNtB5_6Linker11load_object.llvm.5136245801233023369 + 0x119
+  #5  0x000000000103e661 [/lib/libc.so.6] _RNvMs4_NtNtCsgKGMIT2hJR2_6relibc5ld_so6linkerNtB5_6Linker12load_program + 0x30
+  #6  0x00000000010d26aa [/lib/libc.so.6] relibc_ld_so_start + 0x1859
+  #7  0x0000000000f2d635 [/lib/libc.so.6] _start + 0x1c
+  #8  0x00000000012730e4 [/lib/libc.so.6] + 0x3980e4
+```
+
+- Same `relibc` crash without `LD_DEBUG=symbols`
+
+```
+[ProcMgr] CRASH DUMP: pid=86 (/usr/bin/ls) sig=11 fault=0x26a0000
+  #0  0x00000000010c4e39 [/lib/libc.so.6] memcpy + 0x59
+  #1  0x0000000001026b2c [/lib/libc.so.6] + 0x14bb2c
+  #2  0x000000000103fea3 [/lib/libc.so.6] + 0x164ea3
+  #3  0x00000000010406c7 [/lib/libc.so.6] + 0x1656c7
+  #4  0x00000000010406c7 [/lib/libc.so.6] + 0x1656c7
+  #5  0x000000000103cada [/lib/libc.so.6] + 0x161ada
+  #6  0x000000000103e661 [/lib/libc.so.6] + 0x163661
+  #7  0x00000000010d26aa [/lib/libc.so.6] relibc_ld_so_start + 0x1859
+  #8  0x0000000000f2d635 [/lib/libc.so.6] _start + 0x1c
+  #9  0x00000000012730d3 [/lib/libc.so.6] + 0x3980d3
+```
+
 ## Kernel Improvements
 
-- (kernel) 
+- (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
+- (kernel) Wildan Mubarok fixed futex response and timeout behavior
+- (kernel) Wildan Mubarok fixed CPU scheduler work stealing unit test
+- (kernel) Wildan Mubarok fixed unit test compilation
+- (kernel) Wildan Mubarok created the `kernel.dev` optional package to provide the debug build without recipe configuration modification
+- (kernel) Wildan Mubarok removed unnecessary unsafe Rust code from `FUTEX_WAKE` handling
 
 ## Driver Improvements
 
-- (driver) 
+- (driver) Wildan Mubarok fixed a silent NVMe command write
+- (driver) Richard Alves improved `usbhidd` and `xhcid` code readability by moving more code into modules
 
 ## System Improvements
 
 - (sys) auronandace replaced Redox's `grep` with [uutils-grep](https://github.com/uutils/grep)
 - (sys) auronandace replaced unmaintained dependencies and unified dependency version management in the global Cargo workspace
-- (sys) auronandace fixed many code warnings and enabled Clippy lints
+- (sys) auronandace fixed many Clippy warnings and enabled lints
+- (sys) bjorn3 did some code refactorings
 
 ## Relibc Improvements
 
 - (libc) Akshit Gaur fixed a hang in `pthread_testcancel` function test
+- (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
+- (libc) Wildan Mubarok fixed a overbound bug in `memcpy` read, which caused crashes
+- (libc) Wildan Mubarok fixed a RSP register offset miscalculation during `fork`
+- (libc) Wildan Mubarok fixed RCX register clobber in POSIX signals
+- (libc) Wildan Mubarok fixed a `EBADF` in `SCM_RIGHTS`
+- (libc) Wildan Mubarok fixed some Clippy warnings
 - (libc) auronandace added a test for TIOCSCTYY ioctl
+- (libc) auronandace reduced more `as` casting usage to prevent problems in code refactorings
 
 ## Networking Improvements
 
@@ -67,7 +161,7 @@ Wildan Mubarok implemented crash dump support to ease/simplify our debugging, wh
 
 ## RedoxFS Improvements
 
-- (rfs) 
+- (rfs) Wildan Mubarok fixed a RedoxFS hang in all package manager operations
 
 ## Orbital Improvements
 
@@ -79,17 +173,23 @@ Wildan Mubarok implemented crash dump support to ease/simplify our debugging, wh
 
 ## Programs
 
+- (app) Wildan Mubarok updated GStreamer from version 1.24.12 to 1.28.9
+- (app) Wildan Mubarok updated `libnettle` from version 3.9.1 to 4.0
+- (app) Wildan Mubarok updated GnuTLS from version 3.7.10 to 3.8.14
 - (app) Wildan Mubarok migrated programs from zlib to [zlib-rs](https://github.com/trifectatechfoundation/zlib-rs)
 - (app) Wildan Mubarok enabled dynamic linking in `kibi`
+- (app) Wildan Mubarok fixed `libunistring` compilation
 - (app) Wildan Mubarok fixed Orbital window pop-ups in GTK port
 - (app) Richard Alves migrated Redox games code to Rust 2024 edition
 
 ## Build System Improvements
 
-- (build) 
+- (build) Wildan Mubarok fixed the `native_bootstrap.sh` script execution on Redox
 
 ## Documentation Improvements
 
+- (doc) Ribbon moved the `HARDWARE.md` document to the [Hardware Compatibility Reports](https://doc.redox-os.org/book/hw-reports.html) book page to unify documentation and save time
+- (doc) Ribbon moved the `CONTRIBUTING.md` document to the [How To Contribute](https://doc.redox-os.org/book/contributing.html) book page to unify documentation and save time
 - (doc) Andi McClure added package descriptions in all working recipes
 - (doc) Cora Middleton improved the grammar of some book pages
 
