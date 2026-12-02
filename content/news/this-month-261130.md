@@ -23,6 +23,10 @@ Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](ht
 
 <img src="/img/screenshot/file-name.type" class="img-responsive" alt=""/>
 
+## Initial OOM Handling
+
+Wildan Mubarok implemented kernel-based OOM handling/process killing to prevent system hangs due to OOM, but bugs are still being discovered and fixed.
+
 ## Significant Kernel Deadlock Fixes
 
 Wildan Mubarok fixed multiple deadlocks to fix native compilation and continue self-hosting progress, which may also fix many other programs.
@@ -34,6 +38,10 @@ Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
 - Now JVM cube demo reaches around 50-60 FPS, before it was around 15 FPS
 - Now Resident Evil Code Veronica reaches around 30 FPS, before it was around 15 FPS
 
+## Crash Dump Support
+
+Wildan Mubarok implemented crash dump support to ease/simplify our debugging, which don't need the external Chromium-based crash analyzer anymore.
+
 ## Kernel Improvements
 
 - (kernel) 
@@ -44,11 +52,14 @@ Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
 
 ## System Improvements
 
-- (sys) 
+- (sys) auronandace replaced Redox's `grep` with [uutils-grep](https://github.com/uutils/grep)
+- (sys) auronandace replaced unmaintained dependencies and unified dependency version management in the global Cargo workspace
+- (sys) auronandace fixed many code warnings and enabled Clippy lints
 
 ## Relibc Improvements
 
-- (libc) 
+- (libc) Akshit Gaur fixed a hang in `pthread_testcancel` function test
+- (libc) auronandace added a test for TIOCSCTYY ioctl
 
 ## Networking Improvements
 
@@ -58,9 +69,20 @@ Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
 
 - (rfs) 
 
+## Orbital Improvements
+
+- (orb) Niel D fixed the window diagonal resize detection area that was too small
+
+## Packaging Improvements
+
+- (pkg) Wildan Mubarok merged the `pkgar` repository into `pkgutils` repository to simplify development
+
 ## Programs
 
-- (app) 
+- (app) Wildan Mubarok migrated programs from zlib to [zlib-rs](https://github.com/trifectatechfoundation/zlib-rs)
+- (app) Wildan Mubarok enabled dynamic linking in `kibi`
+- (app) Wildan Mubarok fixed Orbital window pop-ups in GTK port
+- (app) Richard Alves migrated Redox games code to Rust 2024 edition
 
 ## Build System Improvements
 
@@ -68,7 +90,8 @@ Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
 
 ## Documentation Improvements
 
-- (doc) 
+- (doc) Andi McClure added package descriptions in all working recipes
+- (doc) Cora Middleton improved the grammar of some book pages
 
 ## How To Test The Changes
 
