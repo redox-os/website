@@ -29,7 +29,8 @@ Wildan Mubarok implemented kernel-based OOM handling/process killing to prevent 
 
 ## Significant Kernel Deadlock Fixes
 
-Wildan Mubarok fixed multiple deadlocks to fix native compilation and continue self-hosting progress, which may also fix many other programs.
+- The new contributor "mizuk1" fixed many deadlocks and a infinite loop in userspace memory access due to incorrect thread lock usage
+- Wildan Mubarok fixed multiple deadlocks to fix native compilation and continue self-hosting progress, which may also fix many other programs
 
 ## uutils 0.13 Update!
 
@@ -53,6 +54,10 @@ Wildan Mubarok implemented checkpoint commits in package transactions to not abo
 ## Parallel Package Decompression Support
 
 Wildan Mubarok implemented the support for parallel package decompression, the time was reduced by almost 5x (from 2 minutes and 18 seconds to 2 minutes and 47 seconds in a 6 CPU core non-KVM VM).
+
+## Initial System Recovery
+
+Wildan Mubarok implemented the support to run package manager commands (like `pkg install`) in a mounted RedoxFS partition on Linux, to fix a dual-boot Linux/Redox installation by replacing system package files. This is our equivalent to `chroot`.
 
 ## Crash Dump Support
 
@@ -143,11 +148,13 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 ## Kernel Improvements
 
 - (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
+- (kernel) MJ Pooladkhay fixed a panic due to wrong AVX presence assumption in some CPU families
 - (kernel) Wildan Mubarok fixed futex response and timeout behavior
 - (kernel) Wildan Mubarok fixed CPU scheduler work stealing unit test
 - (kernel) Wildan Mubarok fixed unit test compilation
 - (kernel) Wildan Mubarok created the `kernel.dev` optional package to provide the debug build without recipe configuration modification
 - (kernel) Wildan Mubarok removed unnecessary unsafe Rust code from `FUTEX_WAKE` handling
+- (kernel) EuclidDivisionLemma implemented local stacks to fix the stack being allocated to CPU cores and NUMA nodes in different domains
 
 ## Driver Improvements
 
@@ -163,6 +170,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 ## Relibc Improvements
 
+- (libc) Jeremy Soller fixed `poll` problems due to lack of platform-specific code
 - (libc) Akshit Gaur fixed a hang in `pthread_testcancel` function test
 - (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
 - (libc) Wildan Mubarok moved the dynamic linker debug logging from `stdout` to `stderr`, before it was being printed to and cluttering both
@@ -170,6 +178,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (libc) Wildan Mubarok fixed a RSP register offset miscalculation during `fork`
 - (libc) Wildan Mubarok fixed RCX register clobber in POSIX signals
 - (libc) Wildan Mubarok fixed a `EBADF` in `SCM_RIGHTS`
+- (libc) Wildan Mubarok fixed a crash in `utime` function due to not allowing NULL usage
 - (libc) Wildan Mubarok fixed some Clippy warnings
 - (libc) auronandace added a test for TIOCSCTYY ioctl
 - (libc) auronandace reduced more `as` casting usage to prevent problems in code refactorings
@@ -185,14 +194,17 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 ## Orbital Improvements
 
 - (orb) Niel D fixed the window diagonal resize detection area that was too small
+- (orb) Wildan Mubarok reduced the time to access the cached wallpaper image
 
 ## Packaging Improvements
 
 - (pkg) Wildan Mubarok fixed a false file conflict bug in package installation
+- (pkg) Wildan Mubarok fixed symlink handling in `pkg verify` command (verify if package files are up-to-date)
 - (pkg) Wildan Mubarok merged the `pkgar` repository into `pkgutils` repository to simplify development
 
 ## Programs
 
+- (app) Wildan Mubarok enabled SLiRP in Redox's QEMU to allow networking
 - (app) Wildan Mubarok ported `libjxl`
 - (app) Wildan Mubarok updated GStreamer from version 1.24.12 to 1.28.9
 - (app) Wildan Mubarok updated `libnettle` from version 3.9.1 to 4.0
@@ -201,11 +213,13 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (app) Wildan Mubarok enabled dynamic linking in `kibi`
 - (app) Wildan Mubarok fixed `libunistring` compilation
 - (app) Wildan Mubarok fixed Orbital window pop-ups in GTK port
+- (app) Konstantin Shabanov updated `file` from version 5.46 to 5.48
 - (app) Richard Alves migrated Redox games code to Rust 2024 edition
 
 ## Build System Improvements
 
 - (build) Wildan Nubarok updated Cookbook to treat `recipe` and `host:recipe` as the same in self-hosted mode to fix `host:recipe`, due to cross-compilation being disabled
+- (build) Wildan Mubarok reduced the setup time of self-hosted mode
 - (build) Wildan Mubarok fixed the `native_bootstrap.sh` script execution on Redox
 
 ## Documentation Improvements
