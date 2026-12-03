@@ -19,9 +19,9 @@ If you would like to support Redox, please consider donating or buying some merc
 
 Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](https://github.com/Smithay/smithay) modules, which allows Orbital and Wayland windows to run in the same display server (Orbital) and highest Wayland software rendering performance.
 
-<img src="/img/screenshot/orbital-wayland.jpg" class="img-responsive" alt=""/>
+<img src="/img/screenshot/orbital-wayland.jpg" class="img-responsive" alt="GTK3 Wayland demo running above Orbital windowing"/>
 
-<img src="/img/screenshot/orbital-wayland2.png" class="img-responsive" alt=""/>
+<img src="/img/screenshot/orbital-wayland2.png" class="img-responsive" alt="winit Wayland demo running above Orbital windowing"/>
 
 ## Initial OOM Handling
 
@@ -52,6 +52,10 @@ After:
 
 Wildan Mubarok updated our `uutils` version to 0.11 to 0.13 alpha.
 
+## Controlling Terminal Support
+
+auronandace implemented the support for controlling terminal handling, which allow multiple processes to have a terminal session with control functionality.
+
 ## Initial DNS Cache
 
 Wildan Mubarok implemented a DNS cache in `relibc` to greatly reduce the website loading time in web browsers, it's a temporary solution until we have a daemon to delegate DNS cache.
@@ -60,7 +64,7 @@ Wildan Mubarok implemented a DNS cache in `relibc` to greatly reduce the website
 
 Niel D ported [Arti](https://gitlab.torproject.org/tpo/core/arti) (Rust implementation of Tor daemon), which tested a proxy to route the requests through the Tor network.
 
-<img src="/img/screenshot/arti.png" class="img-responsive" alt=""/>
+<img src="/img/screenshot/arti.png" class="img-responsive" alt="Arti running on Redox"/>
 
 ## Fixed Flycast JIT
 
@@ -176,18 +180,21 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
 - (kernel) MJ Pooladkhay fixed a panic due to wrong AVX presence assumption in some CPU families
 - (kernel) Wildan Mubarok re-enabled the CPU scheduler periodic work stealing, which after some fixes it don't make the CPU too much idle
+- (kernel) Wildan Mubarok improved thread lock ordering correctness
 - (kernel) Wildan Mubarok fixed futex response and timeout behavior
 - (kernel) Wildan Mubarok fixed CPU scheduler work stealing unit test
 - (kernel) Wildan Mubarok fixed CPU load reporting not being correct
 - (kernel) Wildan Mubarok fixed unit test compilation
 - (kernel) Wildan Mubarok created the `kernel.dev` optional package to provide the debug build without recipe configuration modification
 - (kernel) Wildan Mubarok removed unnecessary unsafe Rust code from `FUTEX_WAKE` handling
-- (kernel) EuclidDivisionLemma implemented local stacks to fix the stack being allocated to CPU cores and NUMA nodes in different domains
+- (kernel) Wildan Mubarok removed a unnecessary static memory allocation
+- (kernel) Wildan Mubarok improved code readability
+- (kernel) EuclidDivisionLemma implemented local stacks to allocate the stack to a CPU core and the same NUMA node of this CPU core, to avoid unnecessary remote accesses (ignoring hardware optimizations)
 
 ## Driver Improvements
 
 - (driver) Jeremy Soller fixed some USB device stalls
-- (driver) Jeremy Soller fixed the PS/2 touchpad of one computer, others may also be fixed
+- (driver) Jeremy Soller fixed the PS/2 touchpad of System76 Galago Pro, other computers may also be fixed
 - (driver) Jeremy Soller improved PS/2 mouse error handling
 - (driver) Wildan Mubarok fixed a silent NVMe command write
 - (driver) Wildan Mubarok fixed a panic in VirtIO-GPU driver
@@ -209,6 +216,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (libc) Akshit Gaur fixed a hang in `pthread_testcancel` function test
 - (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
 - (libc) Wildan Mubarok moved the dynamic linker debug logging from `stdout` to `stderr`, before it was being printed to and cluttering both
+- (libc) Wildan Mubarok removed all unsafe Rust code from `netdb` and did input sanitization
 - (libc) Wildan Mubarok fixed a overbound bug in `memcpy` read, which caused crashes
 - (libc) Wildan Mubarok fixed a RSP register offset miscalculation during `fork`
 - (libc) Wildan Mubarok fixed RCX register clobber in POSIX signals
@@ -223,6 +231,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 - (net) auronandace updated `smoltcp` from version 0.13.1 to 0.14
 - (net) Wildan Mubarok updated CA certificates to latest data
+- (net) Benton60 improved networking sockets error handling to be more compliant to POSIX
 
 ## RedoxFS Improvements
 
@@ -237,7 +246,9 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 - (pkg) Wildan Mubarok fixed a false file conflict bug in package installation
 - (pkg) Wildan Mubarok fixed symlink handling in `pkg verify` command (verify if package files are up-to-date)
+- (pkg) Wildan Mubarok fixed the locally built package (build from source) update with remotely built packages (Redox package server)
 - (pkg) Wildan Mubarok merged the `pkgar` repository into `pkgutils` repository to simplify development
+- (pkg) Wildan Mubarok implemented the pedantic mode in package manager to not tolerate network and storage failures in package transactions, to test the system and catch bugs
 
 ## Programs
 
