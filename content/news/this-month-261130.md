@@ -19,9 +19,9 @@ If you would like to support Redox, please consider donating or buying some merc
 
 Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](https://github.com/Smithay/smithay) modules, which allows Orbital and Wayland windows to run in the same display server (Orbital) and highest Wayland software rendering performance.
 
-<img src="/img/screenshot/file-name.type" class="img-responsive" alt=""/>
+<img src="/img/screenshot/orbital-wayland.jpg" class="img-responsive" alt=""/>
 
-<img src="/img/screenshot/file-name.type" class="img-responsive" alt=""/>
+<img src="/img/screenshot/orbital-wayland2.png" class="img-responsive" alt=""/>
 
 ## Initial OOM Handling
 
@@ -32,6 +32,22 @@ Wildan Mubarok implemented kernel-based OOM handling/process killing to prevent 
 - The new contributor "mizuk1" fixed many deadlocks and a infinite loop in userspace memory access due to incorrect thread lock usage
 - Wildan Mubarok fixed multiple deadlocks to fix native compilation and continue self-hosting progress, which may also fix many other programs
 
+## Significant POSIX poll Performance Improvement
+
+Wildan Mubarok improved the POSIX `poll` performance by 19x!! in a non-KVM VM:
+
+```
+Before:
+  Total Time:        0.0921 seconds
+  Average Latency:   92085 ns per poll
+  Throughput:        10860 ops/sec
+
+After:
+  Total Time:        0.0049 seconds
+  Average Latency:   4918 ns per poll
+  Throughput:        203337 ops/sec
+```
+
 ## uutils 0.13 Update!
 
 Wildan Mubarok updated our `uutils` version to 0.11 to 0.13 alpha.
@@ -39,6 +55,12 @@ Wildan Mubarok updated our `uutils` version to 0.11 to 0.13 alpha.
 ## Initial DNS Cache
 
 Wildan Mubarok implemented a DNS cache in `relibc` to greatly reduce the website loading time in web browsers, it's a temporary solution until we have a daemon to delegate DNS cache.
+
+## Tor On Redox!
+
+Niel D ported [Arti](https://gitlab.torproject.org/tpo/core/arti) (Rust implementation of Tor daemon), which tested a proxy to route the requests through the Tor network.
+
+<img src="/img/screenshot/arti.png" class="img-responsive" alt=""/>
 
 ## Fixed Flycast JIT
 
@@ -145,12 +167,18 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 2      000000000021C000:000000000021D000 4.00 KB    4.00 KB    AllocShared      -        -
 ```
 
+## Boot Improvements
+
+- (boot) EuclidDivisionLemma fixed bootloader panic on failure to read a single chunk of data and retry where it failed instead, to avoid a waste of time when loading a Redox image from network boot in unstable Internet connection
+
 ## Kernel Improvements
 
 - (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
 - (kernel) MJ Pooladkhay fixed a panic due to wrong AVX presence assumption in some CPU families
+- (kernel) Wildan Mubarok re-enabled the CPU scheduler periodic work stealing, which after some fixes it don't make the CPU too much idle
 - (kernel) Wildan Mubarok fixed futex response and timeout behavior
 - (kernel) Wildan Mubarok fixed CPU scheduler work stealing unit test
+- (kernel) Wildan Mubarok fixed CPU load reporting not being correct
 - (kernel) Wildan Mubarok fixed unit test compilation
 - (kernel) Wildan Mubarok created the `kernel.dev` optional package to provide the debug build without recipe configuration modification
 - (kernel) Wildan Mubarok removed unnecessary unsafe Rust code from `FUTEX_WAKE` handling
@@ -158,14 +186,21 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 ## Driver Improvements
 
+- (driver) Jeremy Soller fixed some USB device stalls
+- (driver) Jeremy Soller fixed the PS/2 touchpad of one computer, others may also be fixed
+- (driver) Jeremy Soller improved PS/2 mouse error handling
 - (driver) Wildan Mubarok fixed a silent NVMe command write
+- (driver) Wildan Mubarok fixed a panic in VirtIO-GPU driver
 - (driver) Richard Alves improved `usbhidd` and `xhcid` code readability by moving more code into modules
 
 ## System Improvements
 
+- (sys) Wildan Mubarok implemented the support for scheme symlink mid-path
+- (sys) Wildan Mubarok fixed the redundant scheme symlink loop bug
 - (sys) auronandace replaced Redox's `grep` with [uutils-grep](https://github.com/uutils/grep)
 - (sys) auronandace replaced unmaintained dependencies and unified dependency version management in the global Cargo workspace
 - (sys) auronandace fixed many Clippy warnings and enabled lints
+- (sys) bjorn3 improved Unix domain socket token security
 - (sys) bjorn3 did some code refactorings
 
 ## Relibc Improvements
@@ -180,12 +215,14 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (libc) Wildan Mubarok fixed a `EBADF` in `SCM_RIGHTS`
 - (libc) Wildan Mubarok fixed a crash in `utime` function due to not allowing NULL usage
 - (libc) Wildan Mubarok fixed some Clippy warnings
-- (libc) auronandace added a test for TIOCSCTYY ioctl
 - (libc) auronandace reduced more `as` casting usage to prevent problems in code refactorings
+- (libc) auronandace did some fixes to constants
+- (libc) auronandace added more code documentation
 
 ## Networking Improvements
 
-- (net) 
+- (net) auronandace updated `smoltcp` from version 0.13.1 to 0.14
+- (net) Wildan Mubarok updated CA certificates to latest data
 
 ## RedoxFS Improvements
 
@@ -204,13 +241,23 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 ## Programs
 
+- (app) Jeremy Soller enabled dynamic linking on `cmatrix`
 - (app) Wildan Mubarok enabled SLiRP in Redox's QEMU to allow networking
 - (app) Wildan Mubarok ported `libjxl`
+- (app) Wildan Mubarok updated FFmpeg from version 6.0.0 to 6.1.5
 - (app) Wildan Mubarok updated GStreamer from version 1.24.12 to 1.28.9
+- (app) Wildan Mubarok updated OpenSSL from version 3.5.3 to 3.5.9
 - (app) Wildan Mubarok updated `libnettle` from version 3.9.1 to 4.0
 - (app) Wildan Mubarok updated GnuTLS from version 3.7.10 to 3.8.14
+- (app) Wildan Mubarok updated CPython from version 3.12.12 to 3.12.16
+- (app) Wildan Mubarok updated PHP from version 8.4.17 to 8.4.27
+- (app) Wildan Mubarok updated Tcl from version 8.6.13 to 9.1.0
+- (app) Wildan Mubarok updated `libbrotli` from version 1.2.0 to 1.2.1
+- (app) Wildan Mubarok updated nghttp2 from version 1.64 to 1.69
+- (app) Wildan Mubarok updated `curl` from version 8.20 to 8.23
 - (app) Wildan Mubarok migrated programs from zlib to [zlib-rs](https://github.com/trifectatechfoundation/zlib-rs)
 - (app) Wildan Mubarok enabled dynamic linking in `kibi`
+- (app) Wildan Mubarok fixed a WebKitGTK3 hang
 - (app) Wildan Mubarok fixed `libunistring` compilation
 - (app) Wildan Mubarok fixed Orbital window pop-ups in GTK port
 - (app) Konstantin Shabanov updated `file` from version 5.46 to 5.48
@@ -224,6 +271,11 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 ## Documentation Improvements
 
+- (doc) Wildan Mubarok documented [how our GitLab MR pipelines work](https://doc.redox-os.org/book/contributing.html#pull-requests-pipelines)
+- (doc) Ribbon created the [Important Rules and Notes](https://doc.redox-os.org/book/contributing.html#important-rules-and-notes) section in Contribution Guide to reduce problems
+- (doc) Ribbon added a rule to forbid code migration to new files (modules) and code improvements in the same MR, to not hide Git diff and blame per-line
+- (doc) Ribbon updated self-hosted development documentation to current state
+- (doc) Ribbon separated old and recent hardware compatibility reports to better represent the current Redox compatibility state, reports done before the 0.10.0 release alpha (before September 2024) are considered old due to lacking significant and important boot fixes done short after the 0.9.0 release.
 - (doc) Ribbon moved the `HARDWARE.md` document to the [Hardware Compatibility Reports](https://doc.redox-os.org/book/hw-reports.html) book page to unify documentation and save time
 - (doc) Ribbon moved the `CONTRIBUTING.md` document to the [How To Contribute](https://doc.redox-os.org/book/contributing.html) book page to unify documentation and save time
 - (doc) Andi McClure added package descriptions in all working recipes
