@@ -17,7 +17,9 @@ If you would like to support Redox, please consider donating or buying some merc
 
 ## Wayland Support In Orbital!!
 
-Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](https://github.com/Smithay/smithay) modules, which allows Orbital and Wayland windows to run in the same display server (Orbital) and highest Wayland software rendering performance.
+Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](https://github.com/Smithay/smithay) modules, which allows Orbital and Wayland windows to run in the same display server (Orbital) with software rendering performance and input latency parity with Orbital.
+
+At this moment only GTK3 and a few patched winit demos have been built with Wayland support.
 
 <img src="/img/screenshot/orbital-wayland.jpg" class="img-responsive" alt="GTK3 Wayland demo running above Orbital windowing"/>
 
@@ -25,12 +27,12 @@ Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](ht
 
 ## Initial OOM Handling
 
-Wildan Mubarok implemented kernel-based OOM handling/process killing to prevent system hangs due to OOM, but bugs are still being discovered and fixed.
+Wildan Mubarok implemented basic kernel-based OOM handling by killing user processes. Currently the system can recover but not cleanly, and prone to fail if OOM is triggered couple of times.
 
 ## Significant Kernel Deadlock Fixes
 
-- The new contributor "mizuk1" fixed many deadlocks and a infinite loop in userspace memory access due to incorrect thread lock usage
-- Wildan Mubarok fixed multiple deadlocks to fix native compilation and continue self-hosting progress, which may also fix many other programs
+- The new contributor "mizuk1" fixed some deadlocks and a borrow panic when the kernel is accessing userspace memory and a page fault is triggered.
+- Wildan Mubarok fixed some deadlocks in heavy I/O operation during self-hosted build setup, which may also fix many programs with intense I/O operation.
 
 ## Significant POSIX poll Performance Improvement
 
@@ -50,15 +52,15 @@ After:
 
 ## uutils 0.13 Update!
 
-Wildan Mubarok updated our `uutils` version to 0.11 to 0.13 alpha.
+Wildan Mubarok updated our `uutils` version to 0.11 to 0.13.
 
 ## Controlling Terminal Support
 
-auronandace implemented the support for controlling terminal handling, which allow multiple processes to have a terminal session with control functionality.
+auronandace implemented initial support for controlling terminal handling, which allow multiple processes to have a terminal session with control functionality.
 
 ## Initial DNS Cache
 
-Wildan Mubarok implemented a DNS cache in `relibc` to greatly reduce the website loading time in web browsers, it's a temporary solution until we have a daemon to delegate DNS cache.
+Wildan Mubarok implemented a DNS cache in `relibc` to greatly reduce the website loading time in web browsers. The DNS cache lives on each software thread and is automatically enabled without additional patches in any software.
 
 ## Tor On Redox!
 
@@ -75,7 +77,7 @@ Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
 
 ## Package Transaction Checkpoint Commits
 
-Wildan Mubarok implemented checkpoint commits in package transactions to not abort the entire transaction due to one network or storage failure, it allows the package installation retry to continue close to where it failed (like Fedora DNF and others).
+Wildan Mubarok implemented checkpoint commits in package installations to not abort the entire progress due to one network or storage failure, it allows the package installation retry to continue close to where it failed.
 
 ## Parallel Package Decompression Support
 
@@ -83,17 +85,17 @@ Wildan Mubarok implemented the support for parallel package decompression, the t
 
 ## Initial System Recovery
 
-Wildan Mubarok implemented the support to run package manager commands (like `pkg install`) in a mounted RedoxFS partition on Linux, to fix a dual-boot Linux/Redox installation by replacing system package files. This is our equivalent to `chroot`.
+Wildan Mubarok implemented the support to run package manager commands (like `pkg install`) in a mounted RedoxFS partition on Linux, to allow repairing a dual-boot Redox installation from Linux by updating system package files. It can be performed without `chroot`.
 
 ## Crash Dump Support
 
-Wildan Mubarok implemented crash dump support to ease/simplify our debugging, which don't need the external Chromium-based crash analyzer anymore.
+Wildan Mubarok implemented crash dump support to ease/simplify our debugging, which doesn't need the external Chromium-based crash analyzer anymore.
 
-The crash dump is only shown when `SIGSEGV` is unhandled by the application, and only supported on x86_64 and i586.
+The crash dump is only shown when a CPU exception (e.g. when a segmentation fault trigger the `SIGSEGV` signal) is unhandled by the application, and only supported on x86_64 and i586.
 
 A new option `LD_DEBUG=symbols` (or `LD_DEBUG=all`) loads debug symbols into memory. Debug symbols (`.symtab`) are not loaded by default because it's not part of symbols needed for runtime (`.dynsym`) hence it will make load slower although negliglible.
 
-This was designed to load `libc` symbols before the dynamic linker, so bugs in `ld.so` can also be catched (as usual, use [rust-demangler](https://cxxfilt.com/) to demangle symbols):
+This was designed to load `libc` symbols before the dynamic linker, so bugs in `ld.so` can also be caught (as usual, use [rust-demangler](https://cxxfilt.com/) to demangle symbols):
 
 (The following crash examples are real bugs)
 
@@ -155,7 +157,7 @@ This was designed to load `libc` symbols before the dynamic linker, so bugs in `
 
 ## Memory Allocation Analyzer
 
-Wildan Mubarok implemented the `/scheme/sys/meminspect` resource to analyze all system and application memory allocations to ease memory leak investigation and find memory page space usage optimization opportunities, similar to `/proc/xxx/maps` resource in Linux.
+Wildan Mubarok implemented the `/scheme/sys/memstat` resource to analyze all system and application memory allocations to ease memory leak investigation and find memory page space usage optimization opportunities, similar to `/proc/xxx/maps` resource in Linux.
 
 The `PHYS_RSS` is determined from checking if physical pages available on each page. Large programs like WebKit often do large allocation ahead so the `/scheme/sys/context` information don't look accurate to them. 
 
@@ -173,13 +175,13 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 ## Boot Improvements
 
-- (boot) EuclidDivisionLemma fixed bootloader panic on failure to read a single chunk of data and retry where it failed instead, to avoid a waste of time when loading a Redox image from network boot in unstable Internet connection
+- (boot) EuclidDivisionLemma fixed bootloader panic on failure to read a single chunk of data and retry where it failed instead, to avoid a waste of time when loading a Redox image from network boot with an unstable Internet connection
 
 ## Kernel Improvements
 
 - (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
 - (kernel) MJ Pooladkhay fixed a panic due to wrong AVX presence assumption in some CPU families
-- (kernel) Wildan Mubarok re-enabled the CPU scheduler periodic work stealing, which after some fixes it don't make the CPU too much idle
+- (kernel) Wildan Mubarok re-enabled the CPU scheduler periodic work stealing, which after some fixes it doesn't make the CPU idle too much
 - (kernel) Wildan Mubarok improved thread lock ordering correctness
 - (kernel) Wildan Mubarok fixed futex response and timeout behavior
 - (kernel) Wildan Mubarok fixed CPU scheduler work stealing unit test
@@ -217,7 +219,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
 - (libc) Wildan Mubarok moved the dynamic linker debug logging from `stdout` to `stderr`, before it was being printed to and cluttering both
 - (libc) Wildan Mubarok removed all unsafe Rust code from `netdb` and did input sanitization
-- (libc) Wildan Mubarok fixed a overbound bug in `memcpy` read, which caused crashes
+- (libc) Wildan Mubarok fixed an overbound bug in `memcpy` read, which caused crashes
 - (libc) Wildan Mubarok fixed a RSP register offset miscalculation during `fork`
 - (libc) Wildan Mubarok fixed RCX register clobber in POSIX signals
 - (libc) Wildan Mubarok fixed a `EBADF` in `SCM_RIGHTS`
@@ -231,7 +233,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 - (net) auronandace updated `smoltcp` from version 0.13.1 to 0.14
 - (net) Wildan Mubarok updated CA certificates to latest data
-- (net) Benton60 improved networking sockets error handling to be more compliant to POSIX
+- (net) Benton60 improved networking sockets error handling to be more POSIX compliant
 
 ## RedoxFS Improvements
 
