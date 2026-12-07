@@ -85,7 +85,7 @@ Wildan Mubarok implemented checkpoint commits in package installations to not ab
 
 ## Parallel Package Decompression Support
 
-Wildan Mubarok implemented the support for parallel package decompression, the time was reduced by almost 5x (from 2 minutes and 18 seconds to 2 minutes and 47 seconds in a 6 CPU core non-KVM VM).
+Wildan Mubarok implemented the support for parallel package decompression, the time was reduced by almost 5x (from 10 minutes and 18 seconds to 2 minutes and 47 seconds in a 6 CPU core non-KVM VM).
 
 ## Initial System Recovery
 
@@ -195,7 +195,9 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (kernel) Wildan Mubarok removed unnecessary unsafe Rust code from `FUTEX_WAKE` handling
 - (kernel) Wildan Mubarok removed a unnecessary static memory allocation
 - (kernel) Wildan Mubarok improved code readability
+- (kernel) Anhad Singh fixed a bug with backup stacks and #DF/#MC exceptions, which fixed a page fault on boot with profiling
 - (kernel) EuclidDivisionLemma implemented local stacks to allocate the stack to a CPU core and the same NUMA node of this CPU core, to avoid unnecessary remote accesses (ignoring hardware optimizations)
+- (kernel) EuclidDivisionLemma fixed a bug where CPU affinity was providing non-existent CPU cores, which broke programs using CPU affinity to spawn threads
 
 ## Driver Improvements
 
@@ -223,6 +225,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
 - (libc) Wildan Mubarok moved the dynamic linker debug logging from `stdout` to `stderr`, before it was being printed to and cluttering both
 - (libc) Wildan Mubarok removed all unsafe Rust code from `netdb` and did input sanitization
+- (libc) Wildan Mubarok reduced Assembly usage in `fork` code
 - (libc) Wildan Mubarok fixed an overbound bug in `memcpy` read, which caused crashes
 - (libc) Wildan Mubarok fixed a RSP register offset miscalculation during `fork`
 - (libc) Wildan Mubarok fixed RCX register clobber in POSIX signals
