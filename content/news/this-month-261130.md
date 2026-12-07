@@ -17,7 +17,9 @@ If you would like to support Redox, please consider donating or buying some merc
 
 ## Wayland Support In Orbital!!
 
-Wildan Mubarok implemented initial Wayland support in Orbital using [Smithay](https://github.com/Smithay/smithay) modules, which allows Orbital and Wayland windows to run in the same display server (Orbital) with software rendering performance and input latency parity with Orbital.
+Special thanks to Wildan Mubarok this month! Wildan has done lots of valuable work in several different areas this month, as you will see below.
+
+Wildan implemented initial Wayland support in Orbital using [Smithay](https://github.com/Smithay/smithay) modules, which allows Orbital and Wayland windows to run in the same display server (Orbital) with software rendering performance and input latency parity with Orbital.
 
 At this moment only GTK3 and a few patched winit demos have been built with Wayland support.
 
@@ -27,7 +29,7 @@ At this moment only GTK3 and a few patched winit demos have been built with Wayl
 
 ## Initial OOM Handling
 
-Wildan Mubarok implemented basic kernel-based OOM handling by killing user processes. Currently the system can recover but not cleanly, and prone to fail if OOM is triggered couple of times.
+Wildan Mubarok implemented basic kernel-based OOM handling by killing user processes. Currently the system can recover but not cleanly, and is prone to fail if OOM is triggered more than once.
 
 ## Significant Kernel Deadlock Fixes
 
@@ -36,7 +38,9 @@ Wildan Mubarok implemented basic kernel-based OOM handling by killing user proce
 
 ## Significant POSIX poll Performance Improvement
 
-Wildan Mubarok improved the POSIX `poll` performance by 19x!! in a non-KVM VM:
+Wildan Mubarok improved the POSIX `poll` performance by 19x!! it was achieved by replacing multiple expensive system calls with a single system call on reused event file descriptor. Improvement in `poll` is expected to reflect in improved performance for Wayland and GLib.
+
+The benchmark below test poll with zero timeout, measured in a non-KVM VM:
 
 ```
 Before:
@@ -56,7 +60,7 @@ Wildan Mubarok updated our `uutils` version to 0.11 to 0.13.
 
 ## Controlling Terminal Support
 
-auronandace implemented initial support for controlling terminal handling, which allow multiple processes to have a terminal session with control functionality.
+auronandace implemented initial support for controlling terminal handling, which allows multiple processes to have a terminal session with control functionality.
 
 ## Initial DNS Cache
 
@@ -93,7 +97,7 @@ Wildan Mubarok implemented crash dump support to ease/simplify our debugging, wh
 
 The crash dump is only shown when a CPU exception (e.g. when a segmentation fault trigger the `SIGSEGV` signal) is unhandled by the application, and only supported on x86_64 and i586.
 
-A new option `LD_DEBUG=symbols` (or `LD_DEBUG=all`) loads debug symbols into memory. Debug symbols (`.symtab`) are not loaded by default because it's not part of symbols needed for runtime (`.dynsym`) hence it will make load slower although negliglible.
+A new option `LD_DEBUG=symbols` (or `LD_DEBUG=all`) loads debug symbols into memory. Debug symbols (`.symtab`) are not loaded by default because it's not part of symbols needed for runtime (`.dynsym`) hence it will make load slightly slower.
 
 This was designed to load `libc` symbols before the dynamic linker, so bugs in `ld.so` can also be caught (as usual, use [rust-demangler](https://cxxfilt.com/) to demangle symbols):
 
@@ -288,7 +292,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (doc) Ribbon created the [Important Rules and Notes](https://doc.redox-os.org/book/contributing.html#important-rules-and-notes) section in Contribution Guide to reduce problems
 - (doc) Ribbon added a rule to forbid code migration to new files (modules) and code improvements in the same MR, to not hide Git diff and blame per-line
 - (doc) Ribbon updated self-hosted development documentation to current state
-- (doc) Ribbon separated old and recent hardware compatibility reports to better represent the current Redox compatibility state, reports done before the 0.10.0 release alpha (before September 2024) are considered old due to lacking significant and important boot fixes done short after the 0.9.0 release.
+- (doc) Ribbon separated old and recent hardware compatibility reports to better represent current Redox compatibility. Reports done before September 2024 are considered obsolete, due to significant boot fixes after the 0.9.0 release.
 - (doc) Ribbon moved the `HARDWARE.md` document to the [Hardware Compatibility Reports](https://doc.redox-os.org/book/hw-reports.html) book page to unify documentation and save time
 - (doc) Ribbon moved the `CONTRIBUTING.md` document to the [How To Contribute](https://doc.redox-os.org/book/contributing.html) book page to unify documentation and save time
 - (doc) Andi McClure added package descriptions in all working recipes
