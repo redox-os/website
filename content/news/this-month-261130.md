@@ -56,7 +56,7 @@ After:
 
 ## uutils 0.13 Update!
 
-Wildan Mubarok updated our `uutils` version to 0.11 to 0.13.
+Wildan Mubarok updated our `uutils` version to 0.11 to 0.13, open [this](https://github.com/uutils/coreutils/releases) page to read the changelog/release notes
 
 ## Controlling Terminal Support
 
@@ -72,13 +72,6 @@ Niel D ported [Arti](https://gitlab.torproject.org/tpo/core/arti) (Rust implemen
 
 <img src="/img/screenshot/arti.png" class="img-responsive" alt="Arti running on Redox"/>
 
-## Fixed Flycast JIT
-
-Wildan Mubarok fixed Flycast JIT which allows the CPU recompiler to work.
-
-- Now JVM cube demo reaches around 50-60 FPS, before it was around 15 FPS
-- Now Resident Evil Code Veronica reaches around 30 FPS, before it was around 15 FPS
-
 ## Package Transaction Checkpoint Commits
 
 Wildan Mubarok implemented checkpoint commits in package installations to not abort the entire progress due to one network or storage failure, it allows the package installation retry to continue close to where it failed.
@@ -90,6 +83,27 @@ Wildan Mubarok implemented the support for parallel package decompression, the t
 ## Initial System Recovery
 
 Wildan Mubarok implemented the support to run package manager commands (like `pkg install`) in a mounted RedoxFS partition on Linux, to allow repairing a dual-boot Redox installation from Linux by updating system package files. It can be performed without `chroot`.
+
+## Fixed Flycast JIT
+
+Wildan Mubarok fixed Flycast (Sega Dreamcast emulator) JIT which allows the CPU recompiler to work for maximum performance.
+
+- Now JVM cube demo reaches around 50-60 FPS, before it was around 15 FPS
+- Now Resident Evil Code Veronica reaches around 30 FPS, before it was around 15 FPS
+
+## Mednafen Showcase
+
+Jeremy Soller ported [Mednafen](https://mednafen.github.io/) (classic multi-system emulator) many years ago but it was never shown, Ribbon tried to showcase before but was blocked by regressions.
+
+After some testing and research, Ribbon discovered that the default PS1 emulator keyboard controls are mixed and the X key is not working, he workarounded with remapping and was able to reach in-game.
+
+- Castlevania Symphony Of The Night
+
+<img src="/img/screenshot/mednafen1.jpg" class="img-responsive" alt="Castlevania Symphony Of The Night on Mednafen"/>
+
+- Crash Bandicoot 3
+
+<img src="/img/screenshot/mednafen2.jpg" class="img-responsive" alt="Crash Bandicoot 3 on Mednafen"/>
 
 ## Crash Dump Support
 
@@ -186,6 +200,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (kernel) Joshua Abraham fixed ARM64 synchronization problems causing boot failures
 - (kernel) MJ Pooladkhay fixed a panic due to wrong AVX presence assumption in some CPU families
 - (kernel) Wildan Mubarok re-enabled the CPU scheduler periodic work stealing, which after some fixes it doesn't make the CPU idle too much
+- (kernel) Wildan Mubarok implemented information messages on handled exceptions
 - (kernel) Wildan Mubarok improved thread lock ordering correctness
 - (kernel) Wildan Mubarok fixed futex response and timeout behavior
 - (kernel) Wildan Mubarok fixed CPU scheduler work stealing unit test
@@ -212,7 +227,8 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 - (sys) Wildan Mubarok implemented the support for scheme symlink mid-path
 - (sys) Wildan Mubarok fixed the redundant scheme symlink loop bug
-- (sys) auronandace replaced Redox's `grep` with [uutils-grep](https://github.com/uutils/grep)
+- (sys) Anhad Singh fixed `sudo` usage with Unix pipes
+- (sys) auronandace replaced Redox's `grep` with [uutils grep](https://github.com/uutils/grep)
 - (sys) auronandace replaced unmaintained dependencies and unified dependency version management in the global Cargo workspace
 - (sys) auronandace fixed many Clippy warnings and enabled lints
 - (sys) bjorn3 improved Unix domain socket token security
@@ -223,6 +239,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 - (libc) Jeremy Soller fixed `poll` problems due to lack of platform-specific code
 - (libc) Akshit Gaur fixed a hang in `pthread_testcancel` function test
 - (libc) Wildan Mubarok implemented `RTLD_NOLOAD` and `RTLD_NOW` to fix Mesa3D compiled with Clang
+- (libc) Wildan Mubarok improved `sendmsg` and `recvmsg` functions performance
 - (libc) Wildan Mubarok moved the dynamic linker debug logging from `stdout` to `stderr`, before it was being printed to and cluttering both
 - (libc) Wildan Mubarok removed all unsafe Rust code from `netdb` and did input sanitization
 - (libc) Wildan Mubarok reduced Assembly usage in `fork` code
@@ -238,7 +255,7 @@ PID    BASE                              VIRT_SIZE  PHYS_RSS   TYPE             
 
 ## Networking Improvements
 
-- (net) auronandace updated `smoltcp` from version 0.13.1 to 0.14
+- (net) auronandace updated `smoltcp` from version 0.13.1 to 0.14, open [this](https://github.com/smoltcp-rs/smoltcp/releases) page to read the changelog/release notes
 - (net) Wildan Mubarok updated CA certificates to latest data
 - (net) Benton60 improved networking sockets error handling to be more POSIX compliant
 
