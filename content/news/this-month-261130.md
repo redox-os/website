@@ -23,7 +23,11 @@ Wildan implemented initial Wayland support in Orbital using [Smithay](https://gi
 
 At this moment only GTK3 and a few patched winit demos have been built with Wayland support.
 
+- GTK3 Wayland demo (the space between the Orbital and GTK window decoration is due to lack of GTK window decoraton support)
+
 <img src="/img/screenshot/orbital-wayland.jpg" class="img-responsive" alt="GTK3 Wayland demo running above Orbital windowing"/>
+
+- winit Wayland demo
 
 <img src="/img/screenshot/orbital-wayland2.png" class="img-responsive" alt="winit Wayland demo running above Orbital windowing"/>
 
@@ -72,9 +76,9 @@ Niel D ported [Arti](https://gitlab.torproject.org/tpo/core/arti) (Rust implemen
 
 <img src="/img/screenshot/arti.png" class="img-responsive" alt="Arti running on Redox"/>
 
-## Package Transaction Checkpoint Commits
+## Package Installation Checkpoint Commits
 
-Wildan Mubarok implemented checkpoint commits in package installations to not abort the entire progress due to one network or storage failure, it allows the package installation retry to continue close to where it failed.
+Wildan Mubarok implemented checkpoint commits in package installations to not abort the entire progress due to one network or storage failure, which allows the package installation retry to continue close to where it failed.
 
 ## Parallel Package Decompression Support
 
@@ -95,7 +99,7 @@ Wildan Mubarok fixed Flycast (Sega Dreamcast emulator) JIT which allows the CPU 
 
 Jeremy Soller ported [Mednafen](https://mednafen.github.io/) (classic multi-system emulator) many years ago but it was never shown, Ribbon tried to showcase before but was blocked by regressions.
 
-After some testing and research, Ribbon discovered that the default PS1 emulator keyboard controls are mixed and the X key is not working, he workarounded with remapping and was able to reach in-game.
+After some testing and research, Ribbon discovered that the default PS1 emulator keyboard controls are mixed and the X key is not working, he workarounded this with remapping and was able to reach in-game.
 
 - Castlevania Symphony Of The Night
 
@@ -177,7 +181,7 @@ This was designed to load `libc` symbols before the dynamic linker, so bugs in `
 
 Wildan Mubarok implemented the `/scheme/sys/memstat` resource to analyze all system and application memory allocations to ease memory leak investigation and find memory page space usage optimization opportunities, similar to `/proc/xxx/maps` resource in Linux.
 
-The `PHYS_RSS` is determined from checking if physical pages available on each page. Large programs like WebKit often do large allocation ahead so the `/scheme/sys/context` information don't look accurate to them. 
+The `PHYS_RSS` is determined from checking if physical pages are available on each page. Large programs like WebKit often do large allocation ahead so the `/scheme/sys/context` information don't look accurate to them. 
 
 ```
 user:~$ cat /scheme/sys/memstat
